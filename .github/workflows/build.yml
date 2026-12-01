@@ -21,7 +21,7 @@ jobs:
       version: ${{ steps.check.outputs.version }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Check whether version needs a release
         id: check
@@ -49,7 +49,7 @@ jobs:
       driver_id: ${{ steps.get-version-and-id.outputs.DRIVER_ID }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 200
 
@@ -64,8 +64,6 @@ jobs:
 
       - name: Build
         run: |
-          sudo apt-get update && sudo apt-get install -y qemu-system-arm binfmt-support qemu-user-static
-          docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
           echo "Starting pyinstaller build for driver_id: ${DRIVER_ID}"
           docker run --rm --name builder \
             --platform=linux/arm64 \
@@ -75,7 +73,7 @@ jobs:
             bash -c \
             "cd /workspace && \
               python -m pip install -r requirements.txt && \
-              pyinstaller --clean --onedir --name driver \
+              pyinstaller --clean --onedir --strip --name driver \
                 --add-data driver.json:. \
                 --add-data uc_intg_${INTG_NAME}/icons:uc_intg_${INTG_NAME}/icons \
                 --collect-all zeroconf \
@@ -87,7 +85,7 @@ jobs:
                 --hidden-import uc_intg_${INTG_NAME}.media_player \
                 --hidden-import uc_intg_${INTG_NAME}.sensor \
                 --hidden-import uc_intg_${INTG_NAME}.select \
-                --hidden-import uc_intg_${INTG_NAME}.setup_flow \
+                --hidden-import uc_intg_${INTG_NAME}.setup_flow                 --hidden-import uc_intg_${INTG_NAME}.webview \
                 --paths . \
                 uc_intg_${INTG_NAME}/__init__.py"
 
@@ -109,7 +107,7 @@ jobs:
           tar tzvf ${{ env.ARTIFACT_NAME }}.tar.gz
           ls -lah ${{ env.ARTIFACT_NAME }}.tar.gz
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         id: upload_artifact
         with:
           name: ${{ env.ARTIFACT_NAME }}
@@ -126,7 +124,7 @@ jobs:
 
     steps:
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
 
       - name: Extract build archives from downloaded files
         run: |

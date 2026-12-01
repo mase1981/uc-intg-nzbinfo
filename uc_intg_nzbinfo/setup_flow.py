@@ -90,6 +90,7 @@ class NZBInfoSetupFlow:
             name="NZB Info Manager",
             enabled_apps=enabled_apps,
             applications=app_configs,
+            use_webview=request.setup_data.get("use_webview", "false") in ("true", True),
         )
 
         return self._build_confirmation(enabled_apps, app_configs, connection_results)

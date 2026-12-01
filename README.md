@@ -102,6 +102,10 @@ This integration provides comprehensive monitoring of NZB media management appli
 - **Overseerr** - Request management system
 - **Bazarr** - Subtitle management
 
+### Web views (optional)
+
+Tick **Add Web UI web views** during setup to get one web view entity per enabled app that opens its own web interface on the Remote (requires Remote firmware 2.14.0 or newer). Off by default.
+
 ## Installation
 
 ### Option 1: Remote Web Interface (Recommended)

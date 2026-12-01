@@ -41,6 +41,7 @@ class NZBInfoDevice(PollingDevice):
         self._session: aiohttp.ClientSession | None = None
         self._app_statuses: dict[str, AppStatus] = {}
         self._device_reachable = False
+        self._connect_lock = asyncio.Lock()
         self.current_source = "System Overview"
 
     @property
@@ -83,14 +84,19 @@ class NZBInfoDevice(PollingDevice):
     def get_total_count(self) -> int:
         return len(self._app_statuses)
 
+    async def connect(self) -> bool:
+        async with self._connect_lock:
+            return await super().connect()
+
     async def establish_connection(self) -> aiohttp.ClientSession:
         _LOG.info("[%s] Connecting to %d apps", self.log_id, len(self._device_config.enabled_apps))
-        ssl_ctx = ssl.create_default_context(cafile=certifi.where())
-        ssl_ctx.check_hostname = False
-        ssl_ctx.verify_mode = ssl.CERT_NONE
-        connector = aiohttp.TCPConnector(ssl=ssl_ctx)
-        timeout = aiohttp.ClientTimeout(total=10)
-        self._session = aiohttp.ClientSession(timeout=timeout, connector=connector)
+        if self._session is None or self._session.closed:
+            ssl_ctx = ssl.create_default_context(cafile=certifi.where())
+            ssl_ctx.check_hostname = False
+            ssl_ctx.verify_mode = ssl.CERT_NONE
+            connector = aiohttp.TCPConnector(ssl=ssl_ctx)
+            timeout = aiohttp.ClientTimeout(total=10)
+            self._session = aiohttp.ClientSession(timeout=timeout, connector=connector)
 
         for app_name in self._device_config.enabled_apps:
             self._app_statuses[app_name] = AppStatus(app_name)
@@ -100,11 +106,12 @@ class NZBInfoDevice(PollingDevice):
         return self._session
 
     async def disconnect(self) -> None:
-        await super().disconnect()
-        if self._session:
-            await self._session.close()
-            self._session = None
-        self._device_reachable = False
+        async with self._connect_lock:
+            await super().disconnect()
+            if self._session:
+                await self._session.close()
+                self._session = None
+            self._device_reachable = False
         _LOG.info("[%s] Disconnected", self.log_id)
 
     async def poll_device(self) -> None:

@@ -1,6 +1,6 @@
 {
     "driver_id": "uc_intg_nzbinfo",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "min_core_api": "0.22.0",
     "name": {
         "en": "NZB Info Manager"
@@ -283,8 +283,19 @@
                         "value": ""
                     }
                 }
+            },
+            {
+                "id": "use_webview",
+                "label": {
+                    "en": "Add Web UI web views for enabled apps (Remote firmware 2.14.0+)"
+                },
+                "field": {
+                    "checkbox": {
+                        "value": false
+                    }
+                }
             }
         ]
     },
-    "release_date": "2026-05-08"
+    "release_date": "2026-12-01"
 }

@@ -36,6 +36,7 @@ class NZBInfoConfig:
     name: str = "NZB Info Manager"
     enabled_apps: list[str] = field(default_factory=list)
     applications: dict = field(default_factory=dict)
+    use_webview: bool = False
 
     def get_app_config(self, app_name: str) -> dict:
         return self.applications.get(app_name, {})
