@@ -66,7 +66,7 @@ jobs:
         run: |
           echo "Starting pyinstaller build for driver_id: ${DRIVER_ID}"
           docker run --rm --name builder \
-            --platform=linux/arm64 \
+            --platform=aarch64 \
             --user=$(id -u):$(id -g) \
             -v ${GITHUB_WORKSPACE}:/workspace \
             docker.io/unfoldedcircle/r2-pyinstaller:${PYTHON_VER} \
